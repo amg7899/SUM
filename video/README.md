@@ -1,6 +1,6 @@
 # ECOES advertising videos (work in progress, not part of the site)
 
-Handoff from the session of 2026-12-15, written for the next Claude session. This folder lives only on the branch `claude/gracious-hamilton-1q5sbp`. Never merge it into `claude/website-build-files-m52uk7`: GitHub Pages publishes that branch as it is (`.nojekyll`), so the folder would go live.
+Handoff from the session of 2026-12-15, written for the next Claude session. This folder lives only on the branches `claude/gracious-hamilton-1q5sbp` (first session) and `claude/sleepy-davinci-wwhctl` (from the second session on, the newer state). Never merge it into `claude/website-build-files-m52uk7`: GitHub Pages publishes that branch as it is (`.nojekyll`), so the folder would go live.
 
 ## Goal (client)
 Two finished clips, 20–30 s each, 16:9:
@@ -21,7 +21,19 @@ The client's rule: **do not move to the next part until the current part is righ
 ## What went wrong so far
 The client's take in the Gemini app used only the start frame. It invented a different trailer, smaller and with the lettering on the right, whose front door opened at about 4.5 s. The motion was rushed and choppy: the pickup crossed half the frame in 1.5 s, then jumped. The cables ended on the gravel. Arrival, getting out and plugging in were all crammed into 10 s.
 
-## Method (decided)
+## New direction from the client (2026-12-15, later message; replaces the 8 s parts)
+- **One prompt per clip.** Each whole clip comes from one prompt plus a few concept photos, never many separate tasks (the client thinks they cost more). Both clips must be professional, natural and slow, with nothing random, funny or distorted. Light information captions are allowed where they help.
+- **Length:** we told the client 20 s is too short at a slow pace, so each clip is about 30 s. The Mobile clip may be a little longer.
+- **Mobile story:** the pickup arrives with the cables stowed. A customer arrives by car, gets out and plugs in. Then a change of view (POV) shows him paying by phone, and he drives away.
+- **Box story:** a truck brings the Box and sets it down at a spot in front of a hotel or restaurant. A customer charges. Then comes a second part: the hotel's power goes out, the Box takes over at once and the lights come back.
+  - The client wrote "самосвал" (dump truck). We chose a truck with a loader crane lifting the Box by its roof eyes, because tipping it out would be the bumping the client does not want. The client may correct this.
+  - In our Box version the driver leaves the car charging and walks to the restaurant. The blackout happens then.
+- **Model for this:** Gemini Omni 1.2 Flash (`gemini-omni-1.2-flash`, Interactions API, `POST /v1beta/interactions`). It takes several reference images, makes several shots in one clip and generates up to 15 s at a time. A 30 s clip is two 15 s runs of the same prompt, joined in the edit; the client gets one finished video. Cost is per second, so 2 × 15 s costs the same as 30 s. Captions go on in the edit (ffmpeg), not in the prompt, because generated text comes out garbled; their wording goes to the client for approval.
+- **Billing:** the project (number 592934678516) has no billing. The client enabled the Agent Platform API on 2026-12-15, but Vertex then answers "This API method requires billing to be enabled". Omni has no free tier. The client must enable billing (https://console.developers.google.com/billing/enable?project=592934678516) before any paid run.
+- **Box package (sent 2026-12-15):** `box/BOX-Snimka-1.jpg` (the empty hotel car park, unchanged), `box/BOX-Snimka-2.jpg` (the truck with the Box, the cables retouched into loops with plugs in grey holders) and `box/BOX-Snimka-3.jpg` (the Box standing on the ground in front of the hotel, a composite of the Box from Snimka-2 onto the empty plate, with the hidden lower part rebuilt, a contact shadow and a faint wet reflection). The prompt is in `box/BOX-prompt.txt` (6 shots, 30 s). Scripts are in `tools/box/`: `clean3.py` removes the old cables, `draw.py` draws loops, plugs and holders at 0.72× the Mobile geometry, `ground.py` builds Snimka-3. They write to the old scratchpad path, so adapt it.
+- Price we quoted (secondary sources): Omni 1.2 Flash about 0.10 USD/s at 1080p (0.07 at 720p), so about 3 USD per 30 s clip.
+
+## Method (first plan, superseded for generation by the section above)
 - **Model:** generate here with **Google Veo 3.1 through the Gemini API**, giving our own frames as the first and last frame.
 - **Parts:** one action per part, 8 s each. The end frame of part N is the start frame of part N+1, so the parts join without a seam.
 - **Checks:** check every result frame by frame before the client sees it: two cells, cables in loops and off the ground, nothing opens, the trailer unchanged.
