@@ -39,6 +39,7 @@ The client's take in the Gemini app used only the start frame. It invented a dif
   - Estimate: Box 12–15 USD, Mobile 12–15 USD, plus about 10 USD reserve for fixes, so at most about 40 USD.
   - Veo without generated audio (about 0.20 USD/s) keeps this in budget; with audio (0.40) it would not.
   - Still open: does Vertex Veo accept the AQ. key once billing is on? If not, use Omni.
+- **Billing, 2026-12-15:** the client reached Google Cloud's free-trial sign-up (300 USD credit for 90 days; no charge unless they activate a full pay-as-you-go account). They read the 300 USD as a cost; we explained it is free credit. It is not yet known whether trial credit covers Veo on Vertex or Omni on the Gemini API. Once the client says it is done, check for free: Vertex `countTokens` with the key answered "requires billing" before and should answer 200 once billing is linked to project 592934678516. If Google demands a full account for video, the client pays only what is used (at most 50 USD as agreed).
 - **Waiting for:** the client to enable billing (link sent again with steps, and a 50 USD budget alert suggested; alerts only e-mail, they do not stop spending). Mobile package (photos + prompt) not sent yet.
 
 ## Method (first plan, superseded for generation by the section above)
