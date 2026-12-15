@@ -32,6 +32,14 @@ The client's take in the Gemini app used only the start frame. It invented a dif
 - **Billing:** the project (number 592934678516) has no billing. The client enabled the Agent Platform API on 2026-12-15, but Vertex then answers "This API method requires billing to be enabled". Omni has no free tier. The client must enable billing (https://console.developers.google.com/billing/enable?project=592934678516) before any paid run.
 - **Box package (sent 2026-12-15):** `box/BOX-Snimka-1.jpg` (the empty hotel car park, unchanged), `box/BOX-Snimka-2.jpg` (the truck with the Box, the cables retouched into loops with plugs in grey holders) and `box/BOX-Snimka-3.jpg` (the Box standing on the ground in front of the hotel, a composite of the Box from Snimka-2 onto the empty plate, with the hidden lower part rebuilt, a contact shadow and a faint wet reflection). The prompt is in `box/BOX-prompt.txt` (6 shots, 30 s). Scripts are in `tools/box/`: `clean3.py` removes the old cables, `draw.py` draws loops, plugs and holders at 0.72× the Mobile geometry, `ground.py` builds Snimka-3. They write to the old scratchpad path, so adapt it.
 - Price we quoted (secondary sources): Omni 1.2 Flash about 0.10 USD/s at 1080p (0.07 at 720p), so about 3 USD per 30 s clip.
+- **Budget (client, 2026-12-15, after that quote):** quality first. The client wrote "направи ги 5/10" (we read it as 5–10 USD per video) and said up to 50 USD in total for both videos is fine. Plan sent to the client:
+  - An A/B test of Box shot 1 (4 s) on Veo 3.1 (quality tier, Vertex, from the exact frame) and on Omni 1.2 (about 2 USD), then the better model for everything.
+  - Two variants of every part; we pick the best and check it frame by frame.
+  - Full HD 1080p. Sound, music, captions and the end card go on in the edit.
+  - Estimate: Box 12–15 USD, Mobile 12–15 USD, plus about 10 USD reserve for fixes, so at most about 40 USD.
+  - Veo without generated audio (about 0.20 USD/s) keeps this in budget; with audio (0.40) it would not.
+  - Still open: does Vertex Veo accept the AQ. key once billing is on? If not, use Omni.
+- **Waiting for:** the client to enable billing (link sent again with steps, and a 50 USD budget alert suggested; alerts only e-mail, they do not stop spending). Mobile package (photos + prompt) not sent yet.
 
 ## Method (first plan, superseded for generation by the section above)
 - **Model:** generate here with **Google Veo 3.1 through the Gemini API**, giving our own frames as the first and last frame.
