@@ -1,0 +1,86 @@
+# ECOES advertising videos (work in progress, not part of the site)
+
+Handoff from the session of 2026-12-15, written for the next Claude session. This folder lives only on the branch `claude/gracious-hamilton-1q5sbp`. Never merge it into `claude/website-build-files-m52uk7`: GitHub Pages publishes that branch as it is (`.nojekyll`), so the folder would go live.
+
+## Goal (client)
+Two finished clips, 20–30 s each, 16:9:
+1. **ECOES MultiCharger Mobile** "in the middle of nowhere": a lay-by beside a desert highway at blue hour (the frames below).
+2. **ECOES MultiCharger Box** in front of a hotel or restaurant.
+
+The story is the same in both. The Mobile or Box arrives and is set up. An electric car arrives, the driver plugs in, pays and drives away.
+
+The client's rule: **do not move to the next part until the current part is right.**
+
+## Product truth (the client checks this; pre-orders and the EUIPO design depend on it)
+- **Charging cells:** two cells in the left half of the box (on the Mobile, the half next to the drawbar). Each cell has a black DC charger with a blue ring and **two** black cables, so 4 cables in all.
+- **Nothing opens:** no doors, no hatches, no flaps.
+- **Cables never touch or drag on the ground.** They hang in short loops under each charger, and each plug sits in a grey holder beside the niche frame, as in `Mobile-Part-1-frame-2.jpg`.
+- **Body:** a red ribbed box with a silver aluminium frame, white lettering "ECOES MultiCharger" and two axles.
+- **Sound:** no engine sound, not even the pickup's, and no generator sound. Only tyres on gravel and a light wind. The generated clips carry no music, voices, on-screen text or subtitles; music and the end card are added in the edit.
+
+## What went wrong so far
+The client's take in the Gemini app used only the start frame. It invented a different trailer, smaller and with the lettering on the right, whose front door opened at about 4.5 s. The motion was rushed and choppy: the pickup crossed half the frame in 1.5 s, then jumped. The cables ended on the gravel. Arrival, getting out and plugging in were all crammed into 10 s.
+
+## Method (decided)
+- **Model:** generate here with **Google Veo 3.1 through the Gemini API**, giving our own frames as the first and last frame.
+- **Parts:** one action per part, 8 s each. The end frame of part N is the start frame of part N+1, so the parts join without a seam.
+- **Checks:** check every result frame by frame before the client sees it: two cells, cables in loops and off the ground, nothing opens, the trailer unchanged.
+- **Edit:** join the parts with ffmpeg into 25–30 s and add the end card (logo, slogan, franchise.ecoes.eu).
+- **API key:** the environment variable `GEMINI_API_KEY` on the cloud environment "ECOES sites (form checks)". It is an AI Studio auth key with an `AQ.` prefix.
+  - Send it in the `x-goog-api-key` header; reportedly `Authorization: Bearer` does not work with AQ. keys.
+  - The session's credential form refused `x-goog-api-key` as a header, and a long session could not save the secret at all. That is why the key is an environment variable.
+  - `generativelanguage.googleapis.com` is reachable from the sandbox: without a key it answers 403 PERMISSION_DENIED.
+  - Never print or log the key.
+  - If the variable is missing, the client did not save it yet. Ask; never look for the key elsewhere.
+  - First check, free: list the models (`GET /v1beta/models`) and confirm which Veo models and parameters (image, last frame, duration, resolution, audio) are available now.
+- **Cost:** paid per second of video, billed to the client's Google project (Default Gemini Project).
+  - 2026 prices from secondary sources: Veo 3.1 about 0.40 USD/s, Veo 3.1 Fast about 0.10–0.12 USD/s. Check the current price.
+  - The client can claim 10 USD a month of Google Developer Program credits ("Claim monthly credits" in AI Studio).
+  - **Before every paid run, say what it will cost and wait for the client's OK. Never run paid generation without it.**
+- **Fallback the client knows:** Flow (labs.google/flow), Frames to Video + Extend, with the same frames and prompt. Veo 3.1 Quality.
+
+## Parts: Mobile
+1. **The rig arrives and stops.** `Mobile-Part-1-frame-1.jpg` (empty lay-by) → `Mobile-Part-1-frame-2.jpg` (rig parked). Prompt below.
+2. **An electric car arrives and stops beside the chargers.** It starts from Part 1 frame 2.
+3. **The driver plugs in.** The driver gets out, pays by card at the charger, takes a plug from its holder and plugs into the car.
+4. **The driver drives away.** The driver unplugs, hangs the plug back in its holder and drives away.
+
+The end frames of parts 2–4 still have to be made with the new cable design. `old-cable-design/Mobile-EV-plugged-in.jpg` is the earlier version: its cable runs to the car correctly, but the other cables hang to the ground.
+
+## Parts: Box
+The same four parts at a hotel or restaurant car park. The truck brings the Box (the client's picture shows it on the truck bed) and parks.
+- `old-cable-design/Box-empty-car-park.jpg` is the empty car park.
+- `old-cable-design/Box-truck-parked.jpg` is the truck with the Box, parked.
+- `old-cable-design/Box-EV-plugged-in.jpg` is the same with a silver EV plugged in.
+
+Their cables still hang down to the asphalt. Redo them with loops and holders, as on the Mobile, before use.
+
+## Part 1 prompt (sent to the client on 2026-12-15, verbatim)
+
+Photorealistic video, real-time speed, smooth and continuous motion with no jumps or morphing. The camera is locked on a tripod: no zoom, no pan, no cuts. Blue-hour dusk beside a desert highway, exactly the light of the frames.
+
+The lay-by is empty at first. A white pickup truck with its headlights on drives in slowly from the right edge of the frame, from right to left, at a steady walking pace, towing a red two-axle trailer. It rolls straight, slows down gently and stops exactly in the position of the last frame. Nobody gets out and nothing else happens.
+
+The trailer looks exactly as in the last frame during the whole video: a red ribbed box with a silver aluminium frame, the white lettering "ECOES MultiCharger", and two black chargers with blue rings, each with two black cables hanging in short loops, their plugs held in grey holders beside the chargers. Nothing on the trailer opens: no doors, no hatches. The cables stay in their loops and never touch the ground.
+
+Sound: only tyres rolling on gravel and a light wind. No engine or generator noise, no music, no voices, no on-screen text, no subtitles.
+
+## Working with the client on this
+- Answer in Bulgarian: short, direct, no fluff. They pay for the tokens and get angry at wasted turns. Answer exactly what they ask; give one clear path, not a menu.
+- One part per message.
+- If they run a prompt themselves, use this layout:
+  - a short line on top;
+  - each photo in its own file card, with a caption saying which photo it is and where it goes;
+  - a last message with only the prompt, as plain paragraphs (no code block, no quote, no header).
+  - Photo names: `…-Snimka-1` is the start, `…-Snimka-2` the end.
+- Waiting on the client, unrelated to the video: the charger text and kW split for four cars, a 4th car in the photos, the Defense code. Do not invent the kW split.
+
+## Files
+- **Mobile frames:** `Mobile-Part-1-frame-1.jpg`, the empty lay-by, and `Mobile-Part-1-frame-2.jpg`, the rig parked with the cables retouched into loops and the plugs in grey holders. Both are 1920×1080 JPEG.
+- **`old-cable-design/`:** the earlier frames, for reference only. Box frames are 1672×941.
+- **`tools/`:** the retouch scripts behind frame 2. They ran from the old scratchpad paths and read intermediate `.npy` files that are gone, so adapt them.
+  - `pm.py`: PatchMatch completion, `complete()`, which returns a tuple.
+  - `h2lib.py`: harmonic (Laplace) offset fill.
+  - `h1.py`: masks.
+  - `h2.py`: the clean fill.
+  - `h3.py`: draws the looped cables, plugs and holders.
