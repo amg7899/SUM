@@ -89,6 +89,7 @@ The client's take in the Gemini app used only the start frame. It invented a dif
   - 2026 prices from secondary sources: Veo 3.1 about 0.40 USD/s, Veo 3.1 Fast about 0.10–0.12 USD/s. Check the current price.
   - The client can claim 10 USD a month of Google Developer Program credits ("Claim monthly credits" in AI Studio).
   - **Before every paid run, say what it will cost and wait for the client's OK. Never run paid generation without it.**
+- **Client, 2026-12-17:** whenever a message mentions a clip or a photo, send the file with it (SendUserFile), and give direct steps instead of asking which way to go; they found a question with answer buttons confusing.
 - **Fallback the client knows:** Flow (labs.google/flow), Frames to Video + Extend, with the same frames and prompt. Veo 3.1 Quality.
 
 ## Parts: Mobile
