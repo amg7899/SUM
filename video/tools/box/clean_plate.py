@@ -10,16 +10,20 @@ in the doorway where the guests had been removed (a flat smudge before), and
 brings the hedge in front of the windows down to the kerb (it ended in a cut
 edge over a bare floor).
 
-Usage: python3 clean_plate.py IN.jpg OUT.png [ZOOMDIR]
+Usage: python3 clean_plate.py IN.jpg OUT.png [ZOOMDIR] [--empty]
 """
 import sys
 
 import cv2
 import numpy as np
 
-src = cv2.imread(sys.argv[1]).astype(np.float32)
-out_path = sys.argv[2]
-zdir = sys.argv[3] if len(sys.argv) > 3 else None
+# --empty: the input is the same photo without the Box (BOX-Snimka-1), whose
+# lines also run where the Box stands
+EMPTY = '--empty' in sys.argv
+args = [a for a in sys.argv[1:] if a != '--empty']
+src = cv2.imread(args[0]).astype(np.float32)
+out_path = args[1]
+zdir = args[2] if len(args) > 2 else None
 img = src.copy()
 H, W = img.shape[:2]
 L = cv2.cvtColor(src.astype(np.uint8), cv2.COLOR_BGR2Lab)[..., 0].astype(np.float32)
@@ -39,6 +43,10 @@ LINES = [
     ('A', (648, 643), (807, 644), (652, 800)),
     ('B', (660, 684), (1302, 675), (665, 1295)),   # runs in front of the Box; its end was traced as H
 ]
+if EMPTY:  # behind the Box: a short diagonal runs into F, and A goes on to x 1215;
+    # the diagonal first, as A's grain is taken 11 px above, where it runs
+    LINES += [('F0', (1170, 614), (1246, 648), (1176, 1240)),
+              ('A0', (807, 643), (1215, 642), (815, 1205))]
 
 
 def refine(p0, p1, fx, search=5):
