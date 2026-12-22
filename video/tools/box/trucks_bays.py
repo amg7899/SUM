@@ -7,7 +7,9 @@ E  (shot 1 start): BOX-bays.jpg with the Box taken away. Inside the Box's
    `clean_plate.py BOX-Snimka-1.jpg S1CLEAN.png --empty`.
 F1 (shot 1 end): the truck carrying the Box, cut from BOX-Snimka-2.jpg, on E.
 F2 (shot 2 start): the same truck with its bed empty, 510 px to the left,
-   on BOX-bays.jpg (the Box on the ground), as in shot2.py.
+   on BOX-bays.jpg (the Box on the ground), as in shot2.py, or on F2BASE
+   (since 2026-12-22 the Box stands at the head of the bays, behind the
+   truck: `move_box.py`).
 
 The truck's body is opaque. The ground around and under it (its shadow, the
 headlight pool, its reflections on the wet asphalt) is carried over as light,
@@ -15,7 +17,7 @@ low-passed from Snimka-2 against Snimka-1: the plate is multiplied by the
 darkening and the brightening is added, so the bays and their lines show
 through the truck's shadow instead of the old bare asphalt.
 
-usage: python3 trucks_bays.py S1CLEAN.png OUTDIR
+usage: python3 trucks_bays.py S1CLEAN.png OUTDIR [F2BASE]
 """
 import os
 import sys
@@ -27,6 +29,7 @@ from scipy.ndimage import binary_fill_holes, gaussian_filter, label
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOX = os.path.normpath(os.path.join(HERE, '..', '..', 'box'))
 S1C_P, OUT = sys.argv[1], sys.argv[2]
+F2BASE = sys.argv[3] if len(sys.argv) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 DX = 510  # shot 2: the empty truck stands this far left of its shot 1 place
 
@@ -161,7 +164,7 @@ A2[:, :W - DX] = A_body[:, DX:]
 TS2 = np.zeros_like(TS)
 TS2[:, :W - DX] = TS[:, DX:]
 A2 = A2[..., None]
-F2 = A2 * TS2 + (1 - A2) * lit(BAYS, DX)
+F2 = A2 * TS2 + (1 - A2) * lit(load(F2BASE) if F2BASE else BAYS, DX)
 x0, x1 = 816 - DX, 1256 - DX            # the far drop side, seen over the near one
 F2[500:502, x0:x1] = panel * 0.85
 F2[502:505, x0:x1] = panel * 0.45
