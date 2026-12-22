@@ -4,10 +4,9 @@ usage: python3 tools/box/assemble.py OUT.mp4
 
 Shot 1 (the take on the bays: the truck stops at about 4.75 s) dips to black
 into shot 2 from 5.2 s (0.8 s; a cross-dissolve would double the truck and
-the Box). Shot 2 dissolves into
-shot 3 (0.5 s): the old shots 1 and 2 still show the old parking lines, shot 3
-the three bays; once shots 1 and 2 are redone on the bays, shot 2 ends on
-shot 3's first frame and the two join with a plain cut. A short fade in at the
+the Box). Shot 2 dissolves into shot 3 (0.5 s): the old shot 2 still shows
+the old parking lines, shot 3 the three bays; once shot 2 is redone on the
+bays, it ends on shot 3's first frame and the two join with a plain cut. A short fade in at the
 start and out at the end. Audio is dropped (shot 1's take carries a generated
 soundtrack, the others none). 1920x1080, 24 fps, H.264.
 """
