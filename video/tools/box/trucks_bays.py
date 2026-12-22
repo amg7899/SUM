@@ -7,9 +7,13 @@ E  (shot 1 start): BOX-bays.jpg with the Box taken away. Inside the Box's
    `clean_plate.py BOX-Snimka-1.jpg S1CLEAN.png --empty`.
 F1 (shot 1 end): the truck carrying the Box, cut from BOX-Snimka-2.jpg, on E.
 F2 (shot 2 start): the same truck with its bed empty, 510 px to the left,
-   on BOX-bays.jpg (the Box on the ground), as in shot2.py, or on F2BASE
-   (since 2026-12-22 the Box stands at the head of the bays, behind the
-   truck: `move_box.py`).
+   on BOX-bays.jpg (the Box on the ground), as in shot2.py.
+
+With HEAD (since 2026-12-22 the Box stands at the head of the bays, behind
+the truck: `move_box.py`, box/BOX-head.jpg) the truck stops in front of the
+bays in both: F1 is the truck carrying the Box 510 px to the left, on E, and
+F2 the empty truck at that same place, on HEAD; under the dip to black
+between the clips only the Box moves, from the bed to its spot.
 
 The truck's body is opaque. The ground around and under it (its shadow, the
 headlight pool, its reflections on the wet asphalt) is carried over as light,
@@ -17,7 +21,7 @@ low-passed from Snimka-2 against Snimka-1: the plate is multiplied by the
 darkening and the brightening is added, so the bays and their lines show
 through the truck's shadow instead of the old bare asphalt.
 
-usage: python3 trucks_bays.py S1CLEAN.png OUTDIR [F2BASE]
+usage: python3 trucks_bays.py S1CLEAN.png OUTDIR [HEAD]
 """
 import os
 import sys
@@ -29,7 +33,7 @@ from scipy.ndimage import binary_fill_holes, gaussian_filter, label
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOX = os.path.normpath(os.path.join(HERE, '..', '..', 'box'))
 S1C_P, OUT = sys.argv[1], sys.argv[2]
-F2BASE = sys.argv[3] if len(sys.argv) > 3 else None
+HEAD = sys.argv[3] if len(sys.argv) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 DX = 510  # shot 2: the empty truck stands this far left of its shot 1 place
 
@@ -148,7 +152,29 @@ def lit(plate, shift):
 
 # ------------------------------------------------------------------ F1
 A1 = np.maximum(A_body, A_box)[..., None]
-F1 = A1 * S2 + (1 - A1) * lit(E, 0)
+if HEAD:
+    # moved, the Box must be cut exactly: the difference outline above also
+    # takes in re-rendered sky above its roof and 20 px of hotel and tree
+    # beyond its right edge, harmless only in place. Here: its front and left
+    # side x 814-1240 (half pixels at both edges) from the top rail (y 319.7)
+    # down to the bed, and the two lifting eyes as their bright grey steel,
+    # the sky in their holes left out.
+    A_t = np.zeros((H, W))
+    A_t[320:507, 815:1240] = 1.0
+    A_t[319, 815:1240] = 0.3
+    A_t[319:507, 814] = np.maximum(A_t[319:507, 814], 0.5 * A_t[319:507, 815])
+    A_t[319:507, 1240] = np.maximum(A_t[319:507, 1240], 0.55 * A_t[319:507, 1239])
+    Lum, blue = S2.mean(2), S2[..., 2] - S2[..., 0]
+    for x0, x1 in ((840, 890), (1170, 1220)):
+        e = (slice(288, 321), slice(x0, x1))
+        A_t[e] = np.maximum(A_t[e], np.clip((Lum[e] - 100) / 40, 0, 1) * np.clip(1 - (blue[e] - 30) / 40, 0, 1))
+    A_t[505:507, 816:1257] = 1.0
+    A1 = np.maximum(A_body, A_t)[..., None]
+    A1s, S2s = np.zeros_like(A1), np.zeros_like(S2)
+    A1s[:, :W - DX], S2s[:, :W - DX] = A1[:, DX:], S2[:, DX:]
+    F1 = A1s * S2s + (1 - A1s) * lit(E, DX)
+else:
+    F1 = A1 * S2 + (1 - A1) * lit(E, 0)
 
 # ------------------------------------------------------------------ F2
 # truck source without the Box (as shot2.py): no red cast on the rail top
@@ -164,7 +190,7 @@ A2[:, :W - DX] = A_body[:, DX:]
 TS2 = np.zeros_like(TS)
 TS2[:, :W - DX] = TS[:, DX:]
 A2 = A2[..., None]
-F2 = A2 * TS2 + (1 - A2) * lit(load(F2BASE) if F2BASE else BAYS, DX)
+F2 = A2 * TS2 + (1 - A2) * lit(load(HEAD) if HEAD else BAYS, DX)
 x0, x1 = 816 - DX, 1256 - DX            # the far drop side, seen over the near one
 F2[500:502, x0:x1] = panel * 0.85
 F2[502:505, x0:x1] = panel * 0.45
